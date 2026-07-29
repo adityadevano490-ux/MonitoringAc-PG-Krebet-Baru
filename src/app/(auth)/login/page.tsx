@@ -46,17 +46,17 @@ export default function LoginPage() {
             <AirVent className="h-7 w-7 text-white" />
           </div>
           <CardTitle className="text-2xl">AC Monitoring</CardTitle>
-          <CardDescription>Masuk ke sistem monitoring AC perusahaan</CardDescription>
+          <CardDescription>Masuk ke sistem monitoring AC perusahaan. Coba akun demo: admin@test.com / password.</CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit}>
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" placeholder="admin@perusahaan.com" value={email} onChange={e => setEmail(e.target.value)} required />
+              <Input id="email" type="email" placeholder="admin@test.com" value={email} onChange={e => setEmail(e.target.value)} required autoComplete="email" />
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
-              <Input id="password" type="password" placeholder="••••••••" value={password} onChange={e => setPassword(e.target.value)} required />
+              <Input id="password" type="password" placeholder="••••••••" value={password} onChange={e => setPassword(e.target.value)} required autoComplete="current-password" />
             </div>
           </CardContent>
           <CardFooter>

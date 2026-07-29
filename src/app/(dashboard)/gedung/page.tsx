@@ -83,9 +83,18 @@ export default function GedungPage() {
     setDialogOpen(true)
   }
 
+  const handleNamaGedungChange = (namaGedung: string) => {
+    setFormNama(namaGedung)
+    // Auto-fill lokasi dari gedung yang dipilih
+    const selected = gedungList.find(g => g.nama === namaGedung)
+    if (selected && !editingGedung) {
+      setFormLokasi(selected.lokasi)
+    }
+  }
+
   const handleSave = async () => {
     if (!formNama.trim()) { toast.error("Nama gedung wajib diisi"); return }
-    if (!formLokasi) { toast.error("Lokasi wajib dipilih"); return }
+    if (!formLokasi.trim()) { toast.error("Lokasi wajib diisi"); return }
     setFormSaving(true)
     try {
       const res = await fetch("/api/gedung", {
@@ -227,20 +236,20 @@ export default function GedungPage() {
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">
               <Label>Nama Gedung *</Label>
-              <Input placeholder="Gedung Utama" value={formNama} onChange={e => setFormNama(e.target.value)} />
-            </div>
-            <div className="space-y-1.5">
-              <Label>Lokasi *</Label>
-              <Select value={formLokasi} onValueChange={setFormLokasi}>
+              <Select value={formNama} onValueChange={handleNamaGedungChange} disabled={editingGedung !== null}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Pilih lokasi" />
+                  <SelectValue placeholder="Pilih Gedung" />
                 </SelectTrigger>
                 <SelectContent>
-                  {LOKASI_OPTIONS.map(opt => (
-                    <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                  {gedungList.map(g => (
+                    <SelectItem key={g.id} value={g.nama}>{g.nama}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label>Lokasi *</Label>
+              <Input placeholder="Masukkan lokasi gedung" value={formLokasi} onChange={e => setFormLokasi(e.target.value)} />
             </div>
           </div>
           <DialogFooter>

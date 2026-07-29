@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation"
 import Link from "next/link"
+import Image from "next/image"
 import { useSession } from "next-auth/react"
 import { cn } from "@/lib/utils"
 import { LayoutDashboard, AirVent, Wrench, Calendar, FileText, Users, Settings, ChevronLeft, LogOut, Building2 } from "lucide-react"
@@ -37,14 +38,24 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
 
   const sidebarContent = (
     <div className={cn("flex h-full flex-col border-r border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 transition-all duration-200", collapsed ? "w-16" : "w-64")}>
-      <div className="flex h-16 items-center justify-between px-4 border-b border-gray-200 dark:border-gray-700">
+      <div className="flex h-16 items-center justify-between px-3 border-b border-gray-200 dark:border-gray-700">
         {!collapsed && (
-          <Link href="/" className="flex items-center gap-2 font-bold text-blue-600 dark:text-blue-400">
-            <AirVent className="h-6 w-6" />
-            <span className="text-sm">AC Monitor</span>
+          <Link href="/" className="flex items-center gap-2 font-bold text-blue-600 dark:text-blue-400 hover:opacity-80 transition-opacity flex-1 min-w-0">
+            <div className="flex items-center justify-center flex-shrink-0">
+              <Image src="/logo-pg-krebet.png" alt="AC Monitor Logo" width={48} height={48} className="object-contain w-12 h-12" priority />
+            </div>
+            <div className="flex flex-col min-w-0">
+              <span className="text-xs font-bold leading-tight truncate">AC Monitor</span>
+              <span className="text-xs text-gray-500 dark:text-gray-400 font-normal truncate">PG Krebet</span>
+            </div>
           </Link>
         )}
-        <Button variant="ghost" size="icon" onClick={onToggle} className="hidden lg:flex">
+        {collapsed && (
+          <Link href="/" className="flex items-center justify-center hover:opacity-80 transition-opacity flex-shrink-0">
+            <Image src="/logo-pg-krebet.png" alt="AC Monitor Logo" width={40} height={40} className="object-contain w-10 h-10" priority />
+          </Link>
+        )}
+        <Button variant="ghost" size="icon" onClick={onToggle} className="hidden lg:flex flex-shrink-0">
           <ChevronLeft className={cn("h-4 w-4 transition-transform", collapsed && "rotate-180")} />
         </Button>
       </div>
