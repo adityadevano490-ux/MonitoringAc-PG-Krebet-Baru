@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react"
 import { useSession } from "next-auth/react"
 import { useTheme } from "next-themes"
-import { Bell, Menu, Moon, Sun } from "lucide-react"
+import { Bell, Menu, Monitor, Moon, Sun } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
@@ -22,6 +22,8 @@ export function Topbar({ onMenuClick }: TopbarProps) {
 
   useEffect(() => setMounted(true), [])
 
+  const ThemeIcon = theme === "dark" ? Moon : theme === "system" ? Monitor : Sun
+
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 lg:px-6">
       <Button variant="ghost" size="icon" onClick={onMenuClick} className="lg:hidden">
@@ -30,13 +32,26 @@ export function Topbar({ onMenuClick }: TopbarProps) {
 
       <div className="flex-1" />
 
-      {mounted ? (
-        <Button variant="ghost" size="icon" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} className="text-gray-500">
-          {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-        </Button>
-      ) : (
-        <span className="h-9 w-9" />
-      )}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="icon" className="text-gray-500" disabled={!mounted}>
+            {mounted ? <ThemeIcon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-44">
+          <DropdownMenuLabel>Tampilan</DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={() => setTheme("light")} className="gap-2">
+            <Sun className="h-4 w-4" /> Terang
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => setTheme("dark")} className="gap-2">
+            <Moon className="h-4 w-4" /> Gelap
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => setTheme("system")} className="gap-2">
+            <Monitor className="h-4 w-4" /> Default (Sistem)
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>

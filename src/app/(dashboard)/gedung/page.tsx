@@ -25,7 +25,7 @@ import { ConfirmDialog } from "@/components/dashboard/confirm-dialog"
 import { toast } from "sonner"
 import { Building2, Plus, Edit, Trash2, Loader2, MapPin } from "lucide-react"
 
-const LOKASI_OPTIONS = [
+const NAMA_GEDUNG_OPTIONS = [
   "GM",
   "TUK",
   "SDM",
@@ -52,7 +52,7 @@ export default function GedungPage() {
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editingGedung, setEditingGedung] = useState<Gedung | null>(null)
   const [formNama, setFormNama] = useState("")
-  const [formLokasi, setFormLokasi] = useState<string>("")
+  const [formLokasi, setFormLokasi] = useState("")
   const [formSaving, setFormSaving] = useState(false)
 
   const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; id: string; nama: string }>({ open: false, id: "", nama: "" })
@@ -93,7 +93,7 @@ export default function GedungPage() {
   }
 
   const handleSave = async () => {
-    if (!formNama.trim()) { toast.error("Nama gedung wajib diisi"); return }
+    if (!formNama) { toast.error("Nama gedung wajib dipilih"); return }
     if (!formLokasi.trim()) { toast.error("Lokasi wajib diisi"); return }
     setFormSaving(true)
     try {
@@ -237,19 +237,19 @@ export default function GedungPage() {
             <div className="space-y-1.5">
               <Label>Nama Gedung *</Label>
               <Select value={formNama} onValueChange={handleNamaGedungChange} disabled={editingGedung !== null}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Pilih Gedung" />
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Pilih nama gedung" />
                 </SelectTrigger>
                 <SelectContent>
-                  {gedungList.map(g => (
-                    <SelectItem key={g.id} value={g.nama}>{g.nama}</SelectItem>
+                  {NAMA_GEDUNG_OPTIONS.map(opt => (
+                    <SelectItem key={opt} value={opt}>{opt}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
               <Label>Lokasi *</Label>
-              <Input placeholder="Masukkan lokasi gedung" value={formLokasi} onChange={e => setFormLokasi(e.target.value)} />
+              <Input placeholder="Contoh: Lantai 2, Ruang HRD" value={formLokasi} onChange={e => setFormLokasi(e.target.value)} />
             </div>
           </div>
           <DialogFooter>

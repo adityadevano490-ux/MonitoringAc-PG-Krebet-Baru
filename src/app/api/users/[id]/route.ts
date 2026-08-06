@@ -87,3 +87,43 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 })
   }
 }
+
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const session = await auth()
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (session.user.role !== "ADMIN") {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 })
+  }
+
+  try {
+    const { id } = await params
+
+    if (session.user.id === id) {
+      return NextResponse.json({ error: "Tidak dapat menghapus akun sendiri" }, { status: 400 })
+    }
+
+    const existing = await prisma.user.findUnique({ where: { id } })
+    if (!existing) return NextResponse.json({ error: "User not found" }, { status: 404 })
+
+    const adminCount = await prisma.user.count({ where: { role: "ADMIN" } })
+    if (existing.role === "ADMIN" && adminCount <= 1) {
+      return NextResponse.json({ error: "Tidak dapat menghapus admin terakhir" }, { status: 400 })
+    }
+
+    await prisma.$transaction([
+      prisma.aC.updateMany({ where: { technicianId: id }, data: { technicianId: null } }),
+      prisma.jadwalMaintenance.updateMany({ where: { technicianId: id }, data: { technicianId: null } }),
+      prisma.assignment.deleteMany({ where: { userId: id } }),
+      prisma.session.deleteMany({ where: { userId: id } }),
+      prisma.account.deleteMany({ where: { userId: id } }),
+      prisma.maintenanceLog.deleteMany({ where: { technicianId: id } }),
+      prisma.statusHistory.deleteMany({ where: { userId: id } }),
+      prisma.user.delete({ where: { id } }),
+    ])
+
+    return NextResponse.json({ message: "Pengguna berhasil dihapus" })
+  } catch (error) {
+    console.error("DELETE /api/users/[id] error:", error)
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 })
+  }
+}

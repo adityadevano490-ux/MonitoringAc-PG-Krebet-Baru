@@ -182,16 +182,15 @@ export default function PenggunaPage() {
     setDeleteLoading(true)
     try {
       const res = await fetch(`/api/users/${deleteTarget.id}`, { method: "DELETE" })
+      const data = await res.json().catch(() => ({}))
       if (!res.ok) {
-        toast.info("Fitur soft-delete belum diimplementasi. Data pengguna tidak dapat dihapus permanen.")
-        setDeleteTarget(null)
-        return
+        throw new Error(data.error || "Gagal menghapus pengguna")
       }
-      toast.success("Pengguna berhasil dihapus")
+      toast.success("Pengguna berhasil dihapus permanen")
       setDeleteTarget(null)
       fetchUsers()
-    } catch {
-      toast.error("Gagal menghapus pengguna")
+    } catch (err: any) {
+      toast.error(err.message || "Gagal menghapus pengguna")
     } finally {
       setDeleteLoading(false)
     }
@@ -282,7 +281,7 @@ export default function PenggunaPage() {
         </Button>
       </div>
 
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <Card className="border-l-4 border-l-blue-500">
           <CardContent className="p-4 flex items-center gap-3">
             <div className="p-2 rounded-lg bg-blue-100 dark:bg-blue-900/30">
@@ -305,10 +304,10 @@ export default function PenggunaPage() {
             </div>
           </CardContent>
         </Card>
-        <Card className="border-l-4 border-l-blue-500">
+        <Card className="border-l-4 border-l-amber-500">
           <CardContent className="p-4 flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-blue-100 dark:bg-blue-900/30">
-              <Wrench className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+            <div className="p-2 rounded-lg bg-amber-100 dark:bg-amber-900/30">
+              <Wrench className="h-5 w-5 text-amber-600 dark:text-amber-400" />
             </div>
             <div>
               <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">{teknisiCount}</p>
@@ -339,6 +338,11 @@ export default function PenggunaPage() {
             className="pl-9 h-9 text-sm"
           />
         </div>
+        {search && (
+          <Button variant="outline" size="sm" onClick={() => setSearch("")} className="h-9">
+            Reset
+          </Button>
+        )}
       </div>
 
       <DataTable
@@ -350,7 +354,7 @@ export default function PenggunaPage() {
       />
 
       <Dialog open={dialogOpen} onOpenChange={(open) => { setDialogOpen(open); if (!open) resetForm() }}>
-        <DialogContent>
+        <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>{editingUser ? "Edit Pengguna" : "Tambah Pengguna"}</DialogTitle>
           </DialogHeader>
@@ -359,46 +363,50 @@ export default function PenggunaPage() {
               <Label>Nama</Label>
               <Input placeholder="Nama lengkap" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
             </div>
-            <div className="space-y-1.5">
-              <Label>Email</Label>
-              <Input type="email" placeholder="email@example.com" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-            </div>
-            <div className="space-y-1.5">
-              <Label>Role</Label>
-              <Select value={form.role} onValueChange={(v) => setForm({ ...form, role: v })}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ADMIN">
-                    <span className="flex items-center gap-2">
-                      <Shield className="h-4 w-4 text-purple-500" /> Admin
-                    </span>
-                  </SelectItem>
-                  <SelectItem value="TEKNISI">
-                    <span className="flex items-center gap-2">
-                      <Wrench className="h-4 w-4 text-blue-500" /> Teknisi
-                    </span>
-                  </SelectItem>
-                  <SelectItem value="VIEWER">
-                    <span className="flex items-center gap-2">
-                      <Eye className="h-4 w-4 text-gray-500" /> Viewer
-                    </span>
-                  </SelectItem>
-                </SelectContent>
-              </Select>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label>Email</Label>
+                <Input type="email" placeholder="email@example.com" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Role</Label>
+                <Select value={form.role} onValueChange={(v) => setForm({ ...form, role: v })}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="ADMIN">
+                      <span className="flex items-center gap-2">
+                        <Shield className="h-4 w-4 text-purple-500" /> Admin
+                      </span>
+                    </SelectItem>
+                    <SelectItem value="TEKNISI">
+                      <span className="flex items-center gap-2">
+                        <Wrench className="h-4 w-4 text-blue-500" /> Teknisi
+                      </span>
+                    </SelectItem>
+                    <SelectItem value="VIEWER">
+                      <span className="flex items-center gap-2">
+                        <Eye className="h-4 w-4 text-gray-500" /> Viewer
+                      </span>
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
             <div className="space-y-1.5">
               <Label>{editingUser ? "Password Baru (kosongkan jika tidak diubah)" : "Password"}</Label>
               <Input type="password" placeholder={editingUser ? "Kosongkan untuk tetap menggunakan password saat ini" : "Password"} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
             </div>
-            <div className="space-y-1.5">
-              <Label>Telegram ID (opsional)</Label>
-              <Input placeholder="ID Telegram" value={form.telegramId} onChange={(e) => setForm({ ...form, telegramId: e.target.value })} />
-            </div>
-            <div className="space-y-1.5">
-              <Label>Telepon (opsional)</Label>
-              <Input placeholder="Nomor telepon" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label>Telegram ID (opsional)</Label>
+                <Input placeholder="ID Telegram" value={form.telegramId} onChange={(e) => setForm({ ...form, telegramId: e.target.value })} />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Telepon (opsional)</Label>
+                <Input placeholder="Nomor telepon" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+              </div>
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <Button variant="outline" onClick={() => { setDialogOpen(false); resetForm() }}>Batal</Button>
@@ -412,7 +420,7 @@ export default function PenggunaPage() {
         open={!!deleteTarget}
         onOpenChange={(open) => { if (!open) setDeleteTarget(null) }}
         title="Hapus Pengguna"
-        description={`Apakah Anda yakin ingin menghapus pengguna "${deleteTarget?.name}"? Tindakan ini tidak dapat dibatalkan. Alternatifnya, Anda dapat menonaktifkan akun pengguna melalui fitur edit.`}
+        description={`Apakah Anda yakin ingin menghapus pengguna "${deleteTarget?.name}"? Tindakan ini akan menghapus akun dan data terkait secara permanen dan tidak dapat dibatalkan.`}
         confirmLabel="Hapus"
         variant="destructive"
         onConfirm={handleDelete}

@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from "react"
 import { useRouter } from "next/navigation"
 import { useSession } from "next-auth/react"
-import { Eye, Plus, Filter, RefreshCw, Search, X, Loader2 } from "lucide-react"
+import { Eye, Plus, Filter, RefreshCw, Search, X, Loader2, Camera } from "lucide-react"
 import { useACList } from "@/hooks/use-ac"
 import { useACStore } from "@/stores/ac-store"
 import { DataTable, type Column } from "@/components/dashboard/data-table"
@@ -281,17 +281,32 @@ export default function DACListPage() {
                     </div>
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="foto">Foto AC</Label>
+                    <Label>Foto AC</Label>
                     <div className="flex flex-col gap-2">
                       {formFotoPreview ? (
-                        <div className="relative w-full h-32 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700">
-                          <img src={formFotoPreview} alt="Preview foto AC" className="w-full h-full object-cover" />
-                          <button type="button" onClick={() => handleFotoChange(null)} className="absolute top-1 right-1 rounded-full bg-black/60 p-0.5 text-white hover:bg-black/80">
-                            <X className="h-3.5 w-3.5" />
+                        <div className="relative w-full h-40 rounded-xl overflow-hidden border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
+                          <img src={formFotoPreview} alt="Preview" className="w-full h-full object-cover" />
+                          <button
+                            type="button"
+                            onClick={() => handleFotoChange(null)}
+                            className="absolute top-2 right-2 rounded-full bg-black/60 p-1.5 text-white hover:bg-black/80 transition-colors"
+                          >
+                            <X className="h-4 w-4" />
                           </button>
                         </div>
                       ) : (
-                        <Input id="foto" type="file" accept="image/*" onChange={e => handleFotoChange(e.target.files?.[0] || null)} />
+                        <label className="flex flex-col items-center justify-center w-full h-36 rounded-xl border-2 border-dashed border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800/50 cursor-pointer hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-blue-900/10 transition-all duration-200">
+                          <Camera className="h-8 w-8 text-gray-400 dark:text-gray-500 mb-2" />
+                          <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Klik untuk upload foto</span>
+                          <span className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">JPG, PNG, WEBP (max 5MB)</span>
+                          <Input
+                            id="foto"
+                            type="file"
+                            accept="image/*"
+                            onChange={e => handleFotoChange(e.target.files?.[0] || null)}
+                            className="hidden"
+                          />
+                        </label>
                       )}
                     </div>
                   </div>
